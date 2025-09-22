@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم محتوى صفحات MikroTik</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --text: #333;
+            --border: #ddd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(25, 35, 45, 0.8);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: rgba(25, 35, 45, 0.7);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+        }
+
+        .tab-btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(25, 35, 45, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .content-item h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--light);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .alert-success {
+            background: rgba(46, 204, 113, 0.2);
+            color: #d4edda;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.2);
+            color: #f8d7da;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .preview-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .preview-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .preview-card {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(25, 35, 45, 0.9);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .preview-content {
+            min-height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 6px;
+            overflow-y: auto;
+            max-height: 300px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .preview-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-cogs"></i> لوحة تحكم محتوى صفحات MikroTik</h1>
+            <p>من هنا يمكنك التحكم في جميع النصوص والعناصر الموجودة في صفحاتك</p>
+        </div>
+
+        <div id="alertBox" class="alert"></div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="login-page">
+                <i class="fas fa-sign-in-alt"></i> صفحة الدخول
+            </button>
+            <button class="tab-btn" data-tab="cards-page">
+                <i class="fas fa-credit-card"></i> صفحة الكروت
+            </button>
+            <button class="tab-btn" data-tab="general">
+                <i class="fas fa-cog"></i> الإعدادات العامة
+            </button>
+            <button class="tab-btn" data-tab="preview">
+                <i class="fas fa-eye"></i> معاينة التغييرات
+            </button>
+        </div>
+
+        <!-- صفحة الدخول -->
+        <div class="tab-content active" id="login-page">
+            <h2><i class="fas fa-sign-in-alt"></i> تحكم في محتوى صفحة الدخول</h2>
+            
+            <div class="content-item">
+                <h3><i class="fas fa-heading"></i> العناوين الرئيسية</h3>
+                <div class="form-group">
+                    <label for="loginTitle">عنوان الصفحة الرئيسي</label>
+                    <input type="text" id="loginTitle" class="form-control" value="شبكة طوفان اللاسلكية">
+                </div>
+                <div class="form-group">
+                    <label for="loginSubtitle">العنوان الفرعي</label>
+                    <input type="text" id="loginSubtitle" class="form-control" value="اتصل بسهولة... مع شبكة طوفان">
+                </div>
+            </div>
+
+            <div class="content-item">
+                <h3><i class="fas fa-list"></i> خيارات السرعة</h3>
+                <div class="form-group">
+                    <label for="speedOption1">خيار السرعة 1</label>
+                    <input type="text" id="speedOption1" class="form-control" value="السرعة مفتوح للكرت">
+                </div>
+                <div class="form-group">
+                    <label for="speedOption2">خيار السرعة 2</label>
+                    <input type="text" id="speedOption2" class="form-control" value="سرعه بطيئة 512">
+                </div>
+                <div class="form-group">
+                    <label for="speedOption3">خيار السرعة 3</label>
+                    <input type="text" id="speedOption3" class="form-control" value="سرعة عادية 2 ميجا">
+                </div>
+                <div class="form-group">
+                    <label for="speedOption4">خيار السرعة 4</label>
+                    <input type="text" id="speedOption4" class="form-control" value="سرعة متوسطة 5 ميجا">
+                </div>
+                <div class="form-group">
+                    <label for="speedOption5">خيار السرعة 5</label>
+                    <input type="text" id="speedOption5" class="form-control" value="سرعة عالية 10 ميجا">
+                </div>
+            </div>
+
+            <div class="content-item">
+                <h3><i class="fas fa-phone"></i> معلومات الاتصال</h3>
+                <div class="form-group">
+                    <label for="supportNumber">رقم الدعم الفني</label>
+                    <input type="text" id="supportNumber" class="form-control" value="774021129">
+                </div>
+                <div class="form-group">
+                    <label for="contactText">نص الاتصال</label>
+                    <input type="text" id="contactText" class="form-control" value="الدعم الفوري">
+                </div>
+            </div>
+
+            <div class="content-item">
+                <h3><i class="fas fa-code"></i> نصوص إضافية</h3>
+                <div class="form-group">
+                    <label for="usernameLabel">تسمية حقل اسم المستخدم</label>
+                    <input type="text" id="usernameLabel" class="form-control" value="رمز الدخول">
+                </div>
+                <div class="form-group">
+                    <label for="usernamePlaceholder">نص placeholder لحقل اسم المستخدم</label>
+                    <input type="text" id="usernamePlaceholder" class="form-control" value="أدخل رمز الدخول">
+                </div>
+                <div class="form-group">
+                    <label for="connectButton">نص زر الاتصال</label>
+                    <input type="text" id="connectButton" class="form-control" value="الاتصال بالشبكة">
+                </div>
+                <div class="form-group">
+                    <label for="cardsButton">نص زر عرض الكروت</label>
+                    <input type="text" id="cardsButton" class="form-control" value="أسعار الكروت">
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="saveLoginPage">
+                    <i class="fas fa-save"></i> حفظ تغييرات صفحة الدخول
+                </button>
+                <button class="btn btn-success" id="resetLoginPage">
+                    <i class="fas fa-undo"></i> استعادة الإعدادات الافتراضية
+                </button>
+            </div>
+        </div>
+
+        <!-- صفحة الكروت -->
+        <div class="tab-content" id="cards-page">
+            <h2><i class="fas fa-credit-card"></i> تحكم في محتوى صفحة الكروت</h2>
+            
+            <div class="content-item">
+                <h3><i class="fas fa-heading"></i> العناوين الرئيسية</h3>
+                <div class="form-group">
+                    <label for="cardsTitle">عنوان الصفحة الرئيسي</label>
+                    <input type="text" id="cardsTitle" class="form-control" value="✨ أسعار كروت الإنترنت ✨">
+                </div>
+                <div class="form-group">
+                    <label for="cardsSubtitle">العنوان الفرعي</label>
+                    <input type="text" id="cardsSubtitle" class="form-control" value="اختر الباقة التي تناسب احتياجاتك في شبكة طوفان">
+                </div>
+            </div>
+
+            <div class="content-item">
+                <h3><i class="fas fa-table"></i> عناوين جدول الباقات</h3>
+                <div class="form-group">
+                    <label for="tableHeader1">عنوان العمود 1</label>
+                    <input type="text" id="tableHeader1" class="form-control" value="الفئة">
+                </div>
+                <div class="form-group">
+                    <label for="tableHeader2">عنوان العمود 2</label>
+                    <input type="text" id="tableHeader2" class="form-control" value="السعر">
+                </div>
+                <div class="form-group">
+                    <label for="tableHeader3">عنوان العمود 3</label>
+                    <input type="text" id="tableHeader3" class="form-control" value="حجم التحميل">
+                </div>
+                <div class="form-group">
+                    <label for="tableHeader4">عنوان العمود 4</label>
+                    <input type="text" id="tableHeader4" class="form-control" value="المدة">
+                </div>
+                <div class="form-group">
+                    <label for="tableHeader5">عنوان العمود 5</label>
+                    <input type="text" id="tableHeader5" class="form-control" value="الانتهاء">
+                </div>
+            </div>
+
+            <div class="content-item">
+                <h3><i class="fas fa-box"></i> الباقات والاسعار</h3>
+                <div class="form-group">
+                    <label for="package1">الباقة الاقتصادية</label>
+                    <input type="text" id="package1" class="form-control" value="اقتصادية - 100 ريال - 250 ميجا - 3 ساعات - 3 يوم">
+                </div>
+                <div class="form-group">
+                    <label for="package2">الباقة الشعبية</label>
+                    <input type="text" id="package2" class="form-control" value="شعبية - 200 ريال - 550 ميجا - 6 ساعات - 6 أيام">
+                </div>
+                <div class="form-group">
+                    <label for="package3">الباقة المميزة</label>
+                    <input type="text" id="package3" class="form-control" value="مميزة - 500 ريال - 1400 ميجا - 15 ساعات - 15 أيام">
+                </div>
+                <div class="form-group">
+                    <label for="package4">الباقة الفضية</label>
+                    <input type="text" id="package4" class="form-control" value="فضية - 1000 ريال - 3000 ميجا - 50 ساعات - 20 أيام">
+                </div>
+                <div class="form-group">
+                    <label for="package5">الباقة الذهبية</label>
+                    <input type="text" id="package5" class="form-control" value="ذهبية - 3000 ريال - 9000 ميجا - مفتوح - 30 أيام">
+                </div>
+                <div class="form-group">
+                    <label for="package6">الباقة البريميوم</label>
+                    <input type="text" id="package6" class="form-control" value="بريميوم - 3500 ريال - 12000 ميجا - مفتوح - 30 أيام">
+                </div>
+            </div>
+
+            <div class="content-item">
+                <h3><i class="fas fa-code"></i> نصوص إضافية</h3>
+                <div class="form-group">
+                    <label for="backButton">نص زر العودة</label>
+                    <input type="text" id="backButton" class="form-control" value="العودة للصفحة الرئيسية">
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="saveCardsPage">
+                    <i class="fas fa-save"></i> حفظ تغييرات صفحة الكروت
+                </button>
+                <button class="btn btn-success" id="resetCardsPage">
+                    <i class="fas fa-undo"></i> استعادة الإعدادات الافتراضية
+                </button>
+            </div>
+        </div>
+
+        <!-- الإعدادات العامة -->
+        <div class="tab-content" id="general">
+            <h2><i class="fas fa-cog"></i> الإعدادات العامة</h2>
+            
+            <div class="content-item">
+                <h3><i class="fas fa-globe"></i> إعدادات الموقع</h3>
+                <div class="form-group">
+                    <label for="siteName">اسم الموقع</label>
+                    <input type="text" id="siteName" class="form-control" value="شبكة طوفان">
+                </div>
+                <div class="form-group">
+                    <label for="siteDescription">وصف الموقع</label>
+                    <textarea id="siteDescription" class="form-control">أفضل خدمة إنترنت لاسلكي في المنطقة</textarea>
+                </div>
+            </div>
+
+            <div class="content-item">
+                <h3><i class="fas fa-download"></i> إعدادات التحميل</h3>
+                <div class="form-group">
+                    <label for="loginPageFile">تحميل صفحة الدخول (login.html)</label>
+                    <input type="file" id="loginPageFile" class="form-control" accept=".html">
+                </div>
+                <div class="form-group">
+                    <label for="cardsPageFile">تحميل صفحة الكروت (cards.html)</label>
+                    <input type="file" id="cardsPageFile" class="form-control" accept=".html">
+                </div>
+            </div>
+
+            <div class="content-item">
+                <h3><i class="fas fa-upload"></i> تطبيق التغييرات</h3>
+                <div class="form-group">
+                    <label for="applyChanges">تطبيق التغييرات على الموقع</label>
+                    <p>بعد إجراء التعديلات، يمكنك تطبيقها مباشرة على الموقع</p>
+                </div>
+                <button class="btn btn-primary" id="applyAllChanges">
+                    <i class="fas fa-sync-alt"></i> تطبيق جميع التغييرات
+                </button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-danger" id="resetAll">
+                    <i class="fas fa-trash"></i> استعادة كل الإعدادات إلى الوضع الافتراضي
+                </button>
+                <button class="btn btn-success" id="exportSettings">
+                    <i class="fas fa-download"></i> تصدير الإعدادات
+                </button>
+                <button class="btn btn-primary" id="importSettings">
+                    <i class="fas fa-upload"></i> استيراد الإعدادات
+                </button>
+            </div>
+        </div>
+
+        <!-- معاينة التغييرات -->
+        <div class="tab-content" id="preview">
+            <h2><i class="fas fa-eye"></i> معاينة التغييرات</h2>
+            
+            <div class="preview-section">
+                <h3><i class="fas fa-sign-in-alt"></i> معاينة صفحة الدخول</h3>
+                <div class="preview-container">
+                    <div class="preview-card">
+                        <h4>صفحة الدخول</h4>
+                        <div class="preview-content" id="loginPreview">
+                            <!-- سيتم ملء هذا القسم عبر JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h3><i class="fas fa-credit-card"></i> معاينة صفحة الكروت</h3>
+                <div class="preview-container">
+                    <div class="preview-card">
+                        <h4>صفحة الكروت</h4>
+                        <div class="preview-content" id="cardsPreview">
+                            <!-- سيتم ملء هذا القسم عبر JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="refreshPreview">
+                    <i class="fas fa-sync"></i> تحديث المعاينة
+                </button>
+                <button class="btn btn-success" id="viewLive">
+                    <i class="fas fa-external-link-alt"></i> معاينة حية
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // عناصر DOM
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const alertBox = document.getElementById('alertBox');
+            
+            // بيانات التطبيق
+            let appData = {
+                loginPage: {
+                    title: "شبكة طوفان اللاسلكية",
+                    subtitle: "اتصل بسهولة... مع شبكة طوفان",
+                    speedOptions: [
+                        "السرعة مفتوح للكرت",
+                        "سرعه بطيئة 512",
+                        "سرعة عادية 2 ميجا",
+                        "سرعة متوسطة 5 ميجا",
+                        "سرعة عالية 10 ميجا"
+                    ],
+                    supportNumber: "774021129",
+                    contactText: "الدعم الفوري",
+                    usernameLabel: "رمز الدخول",
+                    usernamePlaceholder: "أدخل رمز الدخول",
+                    connectButton: "الاتصال بالشبكة",
+                    cardsButton: "أسعار الكروت"
+                },
+                cardsPage: {
+                    title: "✨ أسعار كروت الإنترنت ✨",
+                    subtitle: "اختر الباقة التي تناسب احتياجاتك في شبكة طوفان",
+                    tableHeaders: [
+                        "الفئة",
+                        "السعر",
+                        "حجم التحميل",
+                        "المدة",
+                        "الانتهاء"
+                    ],
+                    packages: [
+                        "اقتصادية - 100 ريال - 250 ميجا - 3 ساعات - 3 يوم",
+                        "شعبية - 200 ريال - 550 ميجا - 6 ساعات - 6 أيام",
+                        "مميزة - 500 ريال - 1400 ميجا - 15 ساعات - 15 أيام",
+                        "فضية - 1000 ريال - 3000 ميجا - 50 ساعات - 20 أيام",
+                        "ذهبية - 3000 ريال - 9000 ميجا - مفتوح - 30 أيام",
+                        "بريميوم - 3500 ريال - 12000 ميجا - مفتوح - 30 أيام"
+                    ],
+                    backButton: "العودة للصفحة الرئيسية"
+                },
+                general: {
+                    siteName: "شبكة طوفان",
+                    siteDescription: "أفضل خدمة إنترنت لاسلكي في المنطقة"
+                }
+            };
+
+            // تهيئة التطبيق
+            function initApp() {
+                // تحميل البيانات المحفوظة إن وجدت
+                const savedData = localStorage.getItem('mikrotikContentData');
+                if (savedData) {
+                    appData = JSON.parse(savedData);
+                }
+                
+                // تعبئة النماذج بالبيانات
+                loadLoginData();
+                loadCardsData();
+                loadGeneralData();
+                
+                // تحديث المعاينة
+                updatePreview();
+            }
+
+            // تحميل بيانات صفحة الدخول
+            function loadLoginData() {
+                document.getElementById('loginTitle').value = appData.loginPage.title;
+                document.getElementById('loginSubtitle').value = appData.loginPage.subtitle;
+                document.getElementById('speedOption1').value = appData.loginPage.speedOptions[0];
+                document.getElementById('speedOption2').value = appData.loginPage.speedOptions[1];
+                document.getElementById('speedOption3').value = appData.loginPage.speedOptions[2];
+                document.getElementById('speedOption4').value = appData.loginPage.speedOptions[3];
+                document.getElementById('speedOption5').value = appData.loginPage.speedOptions[4];
+                document.getElementById('supportNumber').value = appData.loginPage.supportNumber;
+                document.getElementById('contactText').value = appData.loginPage.contactText;
+                document.getElementById('usernameLabel').value = appData.loginPage.usernameLabel;
+                document.getElementById('usernamePlaceholder').value = appData.loginPage.usernamePlaceholder;
+                document.getElementById('connectButton').value = appData.loginPage.connectButton;
+                document.getElementById('cardsButton').value = appData.loginPage.cardsButton;
+            }
+
+            // تحميل بيانات صفحة الكروت
+            function loadCardsData() {
+                document.getElementById('cardsTitle').value = appData.cardsPage.title;
+                document.getElementById('cardsSubtitle').value = appData.cardsPage.subtitle;
+                document.getElementById('tableHeader1').value = appData.cardsPage.tableHeaders[0];
+                document.getElementById('tableHeader2').value = appData.cardsPage.tableHeaders[1];
+                document.getElementById('tableHeader3').value = appData.cardsPage.tableHeaders[2];
+                document.getElementById('tableHeader4').value = appData.cardsPage.tableHeaders[3];
+                document.getElementById('tableHeader5').value = appData.cardsPage.tableHeaders[4];
+                document.getElementById('package1').value = appData.cardsPage.packages[0];
+                document.getElementById('package2').value = appData.cardsPage.packages[1];
+                document.getElementById('package3').value = appData.cardsPage.packages[2];
+                document.getElementById('package4').value = appData.cardsPage.packages[3];
+                document.getElementById('package5').value = appData.cardsPage.packages[4];
+                document.getElementById('package6').value = appData.cardsPage.packages[5];
+                document.getElementById('backButton').value = appData.cardsPage.backButton;
+            }
+
+            // تحميل البيانات العامة
+            function loadGeneralData() {
+                document.getElementById('siteName').value = appData.general.siteName;
+                document.getElementById('siteDescription').value = appData.general.siteDescription;
+            }
+
+            // حفظ بيانات صفحة الدخول
+            function saveLoginData() {
+                appData.loginPage.title = document.getElementById('loginTitle').value;
+                appData.loginPage.subtitle = document.getElementById('loginSubtitle').value;
+                appData.loginPage.speedOptions[0] = document.getElementById('speedOption1').value;
+                appData.loginPage.speedOptions[1] = document.getElementById('speedOption2').value;
+                appData.loginPage.speedOptions[2] = document.getElementById('speedOption3').value;
+                appData.loginPage.speedOptions[3] = document.getElementById('speedOption4').value;
+                appData.loginPage.speedOptions[4] = document.getElementById('speedOption5').value;
+                appData.loginPage.supportNumber = document.getElementById('supportNumber').value;
+                appData.loginPage.contactText = document.getElementById('contactText').value;
+                appData.loginPage.usernameLabel = document.getElementById('usernameLabel').value;
+                appData.loginPage.usernamePlaceholder = document.getElementById('usernamePlaceholder').value;
+                appData.loginPage.connectButton = document.getElementById('connectButton').value;
+                appData.loginPage.cardsButton = document.getElementById('cardsButton').value;
+                
+                saveData();
+                showAlert('تم حفظ تغييرات صفحة الدخول بنجاح', 'success');
+                updatePreview();
+            }
+
+            // حفظ بيانات صفحة الكروت
+            function saveCardsData() {
+                appData.cardsPage.title = document.getElementById('cardsTitle').value;
+                appData.cardsPage.subtitle = document.getElementById('cardsSubtitle').value;
+                appData.cardsPage.tableHeaders[0] = document.getElementById('tableHeader1').value;
+                appData.cardsPage.tableHeaders[1] = document.getElementById('tableHeader2').value;
+                appData.cardsPage.tableHeaders[2] = document.getElementById('tableHeader3').value;
+                appData.cardsPage.tableHeaders[3] = document.getElementById('tableHeader4').value;
+                appData.cardsPage.tableHeaders[4] = document.getElementById('tableHeader5').value;
+                appData.cardsPage.packages[0] = document.getElementById('package1').value;
+                appData.cardsPage.packages[1] = document.getElementById('package2').value;
+                appData.cardsPage.packages[2] = document.getElementById('package3').value;
+                appData.cardsPage.packages[3] = document.getElementById('package4').value;
+                appData.cardsPage.packages[4] = document.getElementById('package5').value;
+                appData.cardsPage.packages[5] = document.getElementById('package6').value;
+                appData.cardsPage.backButton = document.getElementById('backButton').value;
+                
+                saveData();
+                showAlert('تم حفظ تغييرات صفحة الكروت بنجاح', 'success');
+                updatePreview();
+            }
+
+            // حفظ البيانات العامة
+            function saveGeneralData() {
+                appData.general.siteName = document.getElementById('siteName').value;
+                appData.general.siteDescription = document.getElementById('siteDescription').value;
+                
+                saveData();
+                showAlert('تم حفظ الإعدادات العامة بنجاح', 'success');
+            }
+
+            // حفظ البيانات في localStorage
+            function saveData() {
+                localStorage.setItem('mikrotikContentData', JSON.stringify(appData));
+            }
+
+            // عرض رسالة تنبيه
+            function showAlert(message, type) {
+                alertBox.textContent = message;
+                alertBox.className = `alert alert-${type}`;
+                alertBox.style.display = 'block';
+                
+                setTimeout(() => {
+                    alertBox.style.display = 'none';
+                }, 3000);
+            }
+
+            // تبديل علامات التبويب
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // إزالة النشاط من جميع الأزهار والمحتويات
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabContents.forEach(t => t.classList.remove('active'));
+                    
+                    // إضافة النشاط للعنصر المحدد
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // إذا كانت علامة التبويب هي المعاينة، قم بتحديثها
+                    if (tabId === 'preview') {
+                        updatePreview();
+                    }
+                });
+            });
+
+            // تحديث المعاينة
+            function updatePreview() {
+                const loginPreview = document.getElementById('loginPreview');
+                const cardsPreview = document.getElementById('cardsPreview');
+                
+                // معاينة صفحة الدخول
+                loginPreview.innerHTML = `
+                    <h3>${appData.loginPage.title}</h3>
+                    <p>${appData.loginPage.subtitle}</p>
+                    <p><strong>${appData.loginPage.usernameLabel}:</strong> ${appData.loginPage.usernamePlaceholder}</p>
+                    <p><strong>خيارات السرعة:</strong></p>
+                    <ul>
+                        <li>${appData.loginPage.speedOptions[0]}</li>
+                        <li>${appData.loginPage.speedOptions[1]}</li>
+                        <li>${appData.loginPage.speedOptions[2]}</li>
+                        <li>${appData.loginPage.speedOptions[3]}</li>
+                        <li>${appData.loginPage.speedOptions[4]}</li>
+                    </ul>
+                    <p><strong>${appData.loginPage.contactText}:</strong> ${appData.loginPage.supportNumber}</p>
+                    <p><button>${appData.loginPage.connectButton}</button> <button>${appData.loginPage.cardsButton}</button></p>
+                `;
+                
+                // معاينة صفحة الكروت
+                cardsPreview.innerHTML = `
+                    <h3>${appData.cardsPage.title}</h3>
+                    <p>${appData.cardsPage.subtitle}</p>
+                    <table border="1" style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                        <tr>
+                            <th>${appData.cardsPage.tableHeaders[0]}</th>
+                            <th>${appData.cardsPage.tableHeaders[1]}</th>
+                            <th>${appData.cardsPage.tableHeaders[2]}</th>
+                            <th>${appData.cardsPage.tableHeaders[3]}</th>
+                            <th>${appData.cardsPage.tableHeaders[4]}</th>
+                        </tr>
+                        ${appData.cardsPage.packages.map(pkg => {
+                            const parts = pkg.split(' - ');
+                            return `
+                                <tr>
+                                    <td>${parts[0]}</td>
+                                    <td>${parts[1]}</td>
+                                    <td>${parts[2]}</td>
+                                    <td>${parts[3]}</td>
+                                    <td>${parts[4]}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </table>
+                    <p><button>${appData.cardsPage.backButton}</button></p>
+                `;
+            }
+
+            // استعادة الإعدادات الافتراضية لصفحة الدخول
+            document.getElementById('resetLoginPage').addEventListener('click', function() {
+                if (confirm('هل أنت متأكد من استعادة الإعدادات الافتراضية لصفحة الدخول؟')) {
+                    appData.loginPage = {
+                        title: "شبكة طوفان اللاسلكية",
+                        subtitle: "اتصل بسهولة... مع شبكة طوفان",
+                        speedOptions: [
+                            "السرعة مفتوح للكرت",
+                            "سرعه بطيئة 512",
+                            "سرعة عادية 2 ميجا",
+                            "سرعة متوسطة 5 ميجا",
+                            "سرعة عالية 10 ميجا"
+                        ],
+                        supportNumber: "774021129",
+                        contactText: "الدعم الفوري",
+                        usernameLabel: "رمز الدخول",
+                        usernamePlaceholder: "أدخل رمز الدخول",
+                        connectButton: "الاتصال بالشبكة",
+                        cardsButton: "أسعار الكروت"
+                    };
+                    
+                    loadLoginData();
+                    saveData();
+                    showAlert('تم استعادة الإعدادات الافتراضية لصفحة الدخول', 'success');
+                    updatePreview();
+                }
+            });
+
+            // استعادة الإعدادات الافتراضية لصفحة الكروت
+            document.getElementById('resetCardsPage').addEventListener('click', function() {
+                if (confirm('هل أنت متأكد من استعادة الإعدادات الافتراضية لصفحة الكروت؟')) {
+                    appData.cardsPage = {
+                        title: "✨ أسعار كروت الإنترنت ✨",
+                        subtitle: "اختر الباقة التي تناسب احتياجاتك في شبكة طوفان",
+                        tableHeaders: [
+                            "الفئة",
+                            "السعر",
+                            "حجم التحميل",
+                            "المدة",
+                            "الانتهاء"
+                        ],
+                        packages: [
+                            "اقتصادية - 100 ريال - 250 ميجا - 3 ساعات - 3 يوم",
+                            "شعبية - 200 ريال - 550 ميجا - 6 ساعات - 6 أيام",
+                            "مميزة - 500 ريال - 1400 ميجا - 15 ساعات - 15 أيام",
+                            "فضية - 1000 ريال - 3000 ميجا - 50 ساعات - 20 أيام",
+                            "ذهبية - 3000 ريال - 9000 ميجا - مفتوح - 30 أيام",
+                            "بريميوم - 3500 ريال - 12000 ميجا - مفتوح - 30 أيام"
+                        ],
+                        backButton: "العودة للصفحة الرئيسية"
+                    };
+                    
+                    loadCardsData();
+                    saveData();
+                    showAlert('تم استعادة الإعدادات الافتراضية لصفحة الكروت', 'success');
+                    updatePreview();
+                }
+            });
+
+            // استعادة كل الإعدادات إلى الوضع الافتراضي
+            document.getElementById('resetAll').addEventListener('click', function() {
+                if (confirm('هل أنت متأكد من استعادة جميع الإعدادات إلى الوضع الافتراضي؟ سيتم فقدان جميع التغييرات التي قمت بها.')) {
+                    localStorage.removeItem('mikrotikContentData');
+                    initApp();
+                    showAlert('تم استعادة جميع الإعدادات إلى الوضع الافتراضي', 'success');
+                }
+            });
+
+            // أحداث الأزرار
+            document.getElementById('saveLoginPage').addEventListener('click', saveLoginData);
+            document.getElementById('saveCardsPage').addEventListener('click', saveCardsData);
+            document.getElementById('applyAllChanges').addEventListener('click', function() {
+                saveLoginData();
+                saveCardsData();
+                saveGeneralData();
+                showAlert('تم تطبيق جميع التغييرات بنجاح', 'success');
+            });
+
+            document.getElementById('refreshPreview').addEventListener('click', updatePreview);
+            document.getElementById('viewLive').addEventListener('click', function() {
+                showAlert('سيتم فتح الصفحة في نافذة جديدة', 'success');
+                // في التطبيق الفعلي، سيتم فتح الصفحة الحية
+            });
+
+            // تصدير الإعدادات
+            document.getElementById('exportSettings').addEventListener('click', function() {
+                const dataStr = JSON.stringify(appData, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = 'mikrotik-settings.json';
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                showAlert('تم تصدير الإعدادات بنجاح', 'success');
+            });
+
+            // استيراد الإعدادات
+            document.getElementById('importSettings').addEventListener('click', function() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                
+                input.onchange = e => { 
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        try {
+                            const importedData = JSON.parse(e.target.result);
+                            appData = importedData;
+                            loadLoginData();
+                            loadCardsData();
+                            loadGeneralData();
+                            saveData();
+                            showAlert('تم استيراد الإعدادات بنجاح', 'success');
+                            updatePreview();
+                        } catch (error) {
+                            showAlert('خطأ في تحميل الملف', 'error');
+                        }
+                    };
+                    
+                    reader.readAsText(file);
+                };
+                
+                input.click();
+            });
+
+            // تهيئة التطبيق
+            initApp();
+        });
+    </script>
+</body>
+</html>

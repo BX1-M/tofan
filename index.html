@@ -1,0 +1,499 @@
+﻿<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+
+<head>
+    <title>شبكة طوفان اللاسلكية</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=0' name='viewport' />
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="login.css">
+    <style>
+        /* إضافة أنماط SVG للأيقونات */
+        .svg-icon {
+            width: 1em;
+            height: 1em;
+            vertical-align: -0.125em;
+            fill: currentColor;
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            color: var(--neon-primary);
+            font-size: 1.2rem;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- شبكة الخلفية -->
+    <div class="grid-container">
+        <div class="grid"></div>
+    </div>
+
+    <!-- الجسيمات العائمة -->
+    <div class="particles" id="particles"></div>
+
+    <!-- $(if chap-id) -->
+    <form name="sendin" action="$(link-login-only)" method="post">
+        <input type="hidden" name="username" />
+        <input type="hidden" name="dst" value="$(link-orig)" />
+        <input type="hidden" name="popup" value="true" />
+        <input type="hidden" name="speed" value="false" />
+    </form>
+
+    <script type="text/javascript" src="/md5.js"></script>
+    <script type="text/javascript">
+        function doLogin() {
+            document.sendin.username.value = document.login.username.value;
+            document.sendin.password.value = hexMD5('$(chap-id)' + document.login.password.value + '$(chap-challenge)');
+            document.sendin.submit();
+            return false;
+        }
+    </script>
+    <!-- $(endif) -->
+
+    <!-- الشعار -->
+    <div class="logo-container">
+        <svg class="logo-text" viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="grad-logo" x1="0" x2="1">
+                    <stop offset="0%" stop-color="var(--neon-primary)" />
+                    <stop offset="100%" stop-color="var(--neon-secondary)" />
+                </linearGradient>
+                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <text x="50%" y="75" text-anchor="middle" font-size="60" font-family="Tajawal, 'Segoe UI', sans-serif"
+                font-weight="700" fill="url(#grad-logo)" filter="url(#glow)">
+                شبكة طوفان
+            </text>
+        </svg>
+    </div>
+
+    <!-- واجهة البيانات -->
+    <div class="data-interface">
+        <div class="welcome-message">
+            <h1>شبكة طوفان اللاسلكية</h1>
+            <p>اتصل بسهولة... مع شبكة طوفان</p>
+            <div class="scan-line"></div>
+        </div>
+
+        <!-- التاريخ الهجري -->
+        <div class="input-group">
+            <div id="date-display" class="date-display"></div>
+        </div>
+
+        <script>
+            (function () {
+                var hijriAdjust = 0;
+
+                function gregorianToJDN(year, month, day) {
+                    var a = Math.floor((14 - month) / 12);
+                    var y = year + 4800 - a;
+                    var m = month + 12 * a - 3;
+                    return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+                }
+                function jdnToHijri(jd) {
+                    var l = jd - 1948440 + 10632;
+                    var n = Math.floor((l - 1) / 10631);
+                    l = l - 10631 * n + 354;
+                    var j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+                    l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+                    var m = Math.floor((24 * l) / 709);
+                    var d = l - Math.floor((709 * m) / 24);
+                    var y = 30 * n + j - 30;
+                    return { day: d, month: m, year: y };
+                }
+
+                var monthsHijri = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+                var daysWeek = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+                var now = new Date();
+                var gDay = now.getDate();
+                var gMonth = now.getMonth() + 1;
+                var gYear = now.getFullYear();
+
+                var jdn = gregorianToJDN(gYear, gMonth, gDay);
+                jdn += hijriAdjust;
+
+                var hijri = jdnToHijri(jdn);
+                var weekDay = daysWeek[now.getDay()];
+
+                var display = weekDay + "، " + hijri.day + " " + monthsHijri[hijri.month - 1] + " " + hijri.year + " هـ";
+                var el = document.getElementById('date-display');
+                if (el) el.textContent = display;
+                else document.write("<div class='date-display'>" + display + "</div>");
+            })();
+        </script>
+
+        <form id="login_form" name="login" action="$(link-login-only)" method="post" $(if chap-id)
+            onSubmit="return doLogin()" $(endif)>
+            <input type="hidden" name="dst" value="$(link-orig)" />
+            <input type="hidden" name="popup" value="true" />
+
+            <div class="input-group">
+                <label class="input-label">سرعة الاتصال</label>
+                <select class="hud-select" id="speed" name="speed">
+                    <option value="55987b0d-ca6d-464f-93c8-gamal" selected>السرعة مفتوح للكرت</option>
+                    <option value="55987b0d-ca6d-464f-93c8-db9ac4a08888">سرعه بطيئة 512</option>
+                    <option value="55987b0d-ca6d-464f-93c8-db9ac4a08000">سرعة عادية 2 ميجا</option>
+                    <option value="55987b0d-ca6d-464f-93c8-db9ac4a08111">سرعة متوسطة 5 ميجا</option>
+                    <option value="55987b0d-ca6d-464f-93c8-db9ac4a08222">سرعة عالية 10 ميجا</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">رمز الدخول</label>
+                <div class="neuro-input-container">
+                    <span class="input-icon">
+                        <svg class="svg-icon" viewBox="0 0 512 512">
+                            <path d="M336 352c97.2 0 176-78.8 176-176S433.2 0 336 0S160 78.8 160 176c0 18.7 2.9 36.8 8.3 53.7L7 391c-4.5 4.5-7 10.6-7 17v80c0 13.3 10.7 24 24 24h80c13.3 0 24-10.7 24-24V448h40c13.3 0 24-10.7 24-24V384h40c6.4 0 12.5-2.5 17-7l33.3-33.3c16.9 5.4 35 8.3 53.7 8.3zM376 96a40 40 0 1 1 0 80 40 40 0 1 1 0-80z"/>
+                        </svg>
+                    </span>
+                    <input type="text" id="username" onblur="this.value=removeSpaces(this.value);"
+                        placeholder="أدخل رمز الدخول" name="username"  inputmode="numeric"
+                        maxlength="13" required autofocus class="neuro-input" />
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <svg class="svg-icon" viewBox="0 0 640 512" style="width: 1.2em; height: 1.2em;">
+                    <path d="M54.2 202.9C123.2 136.7 216.8 96 320 96s196.8 40.7 265.8 106.9c12.8 12.2 33 11.8 45.2-.9s11.8-33-.9-45.2C549.7 79.5 440.4 32 320 32S90.3 79.5 9.8 156.7C-2.9 169-3.3 189.2 8.9 202s32.5 13.2 45.2 .9zM320 256c56.8 0 108.6 21.1 148.2 56c13.3 11.7 33.5 10.4 45.2-2.8s10.4-33.5-2.8-45.2C459.8 219.2 393 192 320 192s-139.8 27.2-190.5 72c-13.3 11.7-14.5 31.9-2.8 45.2s31.9 14.5 45.2 2.8c39.5-34.9 91.3-56 148.2-56zm64 160a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z"/>
+                </svg>
+                الاتصال بالشبكة
+            </button>
+            <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // محاولة جلب القيمة من التخزين المحلي
+    const savedUsername = localStorage.getItem('savedUsername');
+    if (savedUsername) {
+        document.getElementById('username').value = savedUsername;
+    }
+    
+    // حفظ القيمة عند التغيير
+    document.getElementById('username').addEventListener('input', function() {
+        localStorage.setItem('savedUsername', this.value);
+    });
+});
+
+// دالة إزالة المسافات
+function removeSpaces(value) {
+    const newValue = value.replace(/\s/g, '');
+    localStorage.setItem('savedUsername', newValue); // تحديث القيمة المخزنة
+    return newValue;
+}
+</script>
+            <!-- زر إيقاف/تشغيل تحديثات متجر بلاي -->
+         <!-- زر إيقاف/تشغيل تحديثات متجر بلاي -->
+<div class="input-group">
+    <button type="button" class="google-update-btn" id="playStoreBtn" onclick="togglePlayStoreUpdates()">
+        <svg class="svg-icon" viewBox="0 0 512 512" style="width: 1.2em; height: 1.2em;">
+            <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/>
+        </svg>
+        <span id="playStoreStatus">إيقاف تحديثات متجر بلاي</span>
+    </button>
+    <div id="playStoreMessage" class="status-message"></div>
+</div>
+
+            
+            <a href="cards.html" class="cards-btn">
+                <svg class="svg-icon" viewBox="0 0 576 512" style="width: 1.2em; height: 1.2em;">
+                    <path d="M527.9 32H48.1C21.5 32 0 53.5 0 80v352c0 26.5 21.5 48 48.1 48h479.8c26.6 0 48.1-21.5 48.1-48V80c0-26.5-21.5-48-48.1-48zM54.1 80h467.8c3.3 0 6 2.7 6 6v42H48.1V86c0-3.3 2.7-6 6-6zm467.8 352H54.1c-3.3 0-6-2.7-6-6V256h479.8v170c0 3.3-2.7 6-6 6zM192 332v40c0 6.6-5.4 12-12 12h-72c-6.6 0-12-5.4-12-12v-40c0-6.6 5.4-12 12-12h72c6.6 0 12 5.4 12 12zm192 0v40c0 6.6-5.4 12-12 12H236c-6.6 0-12-5.4-12-12v-40c0-6.6 5.4-12 12-12h136c6.6 0 12 5.4 12 12z"/>
+                </svg>
+                أسعار الكروت
+            </a>
+        </form>
+
+        <div class="contact-info">
+            <h3>الدعم الفوري</h3>
+            <div class="contact-numbers">
+                <a href="tel:774021129" class="contact-number">
+                    <svg class="svg-icon" viewBox="0 0 512 512" style="width: 1.2em; height: 1.2em;">
+                        <path d="M493.4 24.6l-104-24c-11.3-2.6-22.9 3.3-27.5 13.9l-48 112c-4.2 9.8-1.4 21.3 6.9 28l60.6 49.6c-36 76.7-98.9 140.5-177.2 177.2l-49.6-60.6c-6.8-8.3-18.2-11.1-28-6.9l-112 48C3.9 366.5-2 378.1.6 389.4l24 104C27.1 504.2 36.7 512 48 512c256.1 0 464-207.5 464-464 0-11.2-7.7-20.9-18.6-23.4z"/>
+                    </svg>
+                    774021129
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- $(if error) -->
+    <div id="alert-back3" class="error-alert" onclick="document.getElementById('alert-back3').style.display = 'none'">
+        <div class="alert-content">
+            <span class="closebtn3"><strong>&times;</strong></span>
+            <strong>!</strong>
+            <script type="text/javascript">
+                var error = "$(error)";
+                if (error == "simultaneous session limit reached") {
+                    document.write("الرقم يستخدم في جهاز اخر");
+                }
+                else if (error == "invalid username or password") {
+                    document.write("خطأ في تسجيل الدخول : حاول مجدداً");
+                }
+                else if (error == "access denied at this time") {
+                    document.write("حساب استخدام ليلي لا يمكن استخدامها في هذا الوقت");
+                }
+                else if (error == "uptime limit reached") {
+                    document.write("عذراً لقد انتهى الوقت المتاح لك..");
+                }
+                else if (error == "invalid password") {
+                    document.write("كلمة المرور غلط");
+                }
+                else if (error == "no more sessions are allowed for user $(username)") {
+                    document.write("الحساب مستخدم من قبل اي بي اخر");
+                }
+                else if (error == "no valid profile found") {
+                    document.write("الكرت منتهي او غير صالح");
+                }
+                else if (error == "transfer limit reached") {
+                    document.write("رصيدك خلص. يمكنك المواصلة بشراء كرت جديد");
+                }
+                else if (error == "user $(username) has reached traffic limit") {
+                    document.write("رصيدك خلص. قم بشراء كرت جديد");
+                }
+                else if (error == "user $(username) is not allowed to log in from this MAC address") {
+                    document.write("هذا الحساب خاص بجهاز اخر");
+                }
+                else if (error.search("not found") != -1) {
+                    document.write("رمز الدخول غير موجود");
+                }
+                else if (error.search("configuration error") != -1) {
+                    document.write("رمز الدخول غير موجود");
+                }
+                else if (error == "invalid Calling-Station-Id") {
+                    document.write("رمز الدخول خاص بجهاز اخر لايمكن استخدامة في جهازك");
+                }
+                else if (error == "radius timeout") {
+                    document.write("عذراً نعتذر عن انقطاع الخدمة بسبب الصيانة سيتم اعادة الخدمة خلال دقائق");
+                }
+                else document.write("$(error)<br />")
+            </script>
+        </div>
+    </div>
+    <!-- $(endif) -->
+
+    <script>
+        
+        // حالة تحديثات متجر بلاي (true = موقفة, false = مفعلة)
+        let playStoreUpdatesBlocked = false;
+        
+        function saveUsername() {
+            var username = document.getElementById("username").value;
+            if (username) {
+                // تحسين الأمان باستخدام Secure و SameSite
+                document.cookie = "username=" + encodeURIComponent(username) + "; path=/; max-age=" + (60 * 60 * 24 * 30) + "; Secure; SameSite=Strict";
+            }
+        }
+
+        function getCookie(name) {
+            let value = "; " + document.cookie;
+            let parts = value.split("; " + name + "=");
+            if (parts.length === 2) return parts.pop().split(";").shift();
+        }
+
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 10;
+                const size = Math.random() * 3 + 1;
+                const duration = Math.random() * 10 + 10;
+
+                particle.style.left = `${posX}vw`;
+                particle.style.top = `${posY}vh`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.animationDuration = `${duration}s`;
+
+                const colors = ['#00f7ff', '#ff00ff', '#00ff9d'];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.background = randomColor;
+                particle.style.boxShadow = `0 0 10px ${randomColor}, 0 0 20px ${randomColor}`;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // دالة للتحقق من حالة التحديثات في الميكروتك
+        function checkPlayStoreStatus() {
+            // اتصال حقيقي مع الميكروتك عبر API
+            fetch('/rest/ip/firewall/filter', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Basic ' + btoa('admin:admin') // استبدل بكلمة المرور الصحيحة
+                }
+            })
+            .then(response => response.json())
+            .then(rules => {
+                // البحث عن قواعد حظر متجر بلاي
+                const playStoreRules = rules.filter(rule => 
+                    rule.comment && rule.comment.includes("Block Play Store") && !rule.disabled
+                );
+                playStoreUpdatesBlocked = playStoreRules.length > 0;
+                updateButtonStatus();
+            })
+            .catch(error => {
+                console.error('Error checking Play Store status:', error);
+                // في حالة الخطأ، نعتمد على القيمة المحلية
+                updateButtonStatus();
+            });
+        }
+
+        // دالة لتغيير حالة التحديثات
+        function togglePlayStoreUpdates() {
+            const action = playStoreUpdatesBlocked ? 'enable' : 'disable';
+            
+            // إظهار رسالة تحميل
+            document.getElementById('playStoreMessage').textContent = 'جاري المعالجة...';
+            document.getElementById('playStoreMessage').className = 'status-message processing';
+            
+            // اتصال حقيقي مع الميكروتك لتغيير حالة القواعد
+            fetch('/rest/ip/firewall/filter', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Basic ' + btoa('admin:admin') // استبدل بكلمة المرور الصحيحة
+                }
+            })
+            .then(response => response.json())
+            .then(rules => {
+                // العثور على قواعد متجر بلاي وتعديلها
+                const playStoreRuleIds = rules
+                    .filter(rule => rule.comment && rule.comment.includes("Block Play Store"))
+                    .map(rule => rule['.id']);
+                
+                // تحديث كل قاعدة
+                const updatePromises = playStoreRuleIds.map(ruleId => 
+                    fetch('/rest/ip/firewall/filter/' + ruleId, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Basic ' + btoa('admin:admin')
+                        },
+                        body: JSON.stringify({
+                            disabled: !playStoreUpdatesBlocked
+                        })
+                    })
+                );
+                
+                return Promise.all(updatePromises);
+            })
+            .then(responses => {
+                const allSuccessful = responses.every(response => response.ok);
+                
+                if (allSuccessful) {
+                    playStoreUpdatesBlocked = !playStoreUpdatesBlocked;
+                    updateButtonStatus();
+                    
+                    // إظهار رسالة نجاح
+                    const message = playStoreUpdatesBlocked ? 
+                        '✓ تم إيقاف تحديثات متجر بلاي بنجاح' : 
+                        '✓ تم تفعيل تحديثات متجر بلاي بنجاح';
+                    
+                    document.getElementById('playStoreMessage').textContent = message;
+                    document.getElementById('playStoreMessage').className = 'status-message success';
+                    
+                    // إخفاء الرسالة بعد 3 ثواني
+                    setTimeout(() => {
+                        document.getElementById('playStoreMessage').textContent = '';
+                        document.getElementById('playStoreMessage').className = 'status-message';
+                    }, 3000);
+                } else {
+                    document.getElementById('playStoreMessage').textContent = '✗ فشل في تغيير الإعدادات';
+                    document.getElementById('playStoreMessage').className = 'status-message error';
+                }
+            })
+            .catch(error => {
+                console.error('Error toggling Play Store updates:', error);
+                document.getElementById('playStoreMessage').textContent = '✗ خطأ في الاتصال بالخادم';
+                document.getElementById('playStoreMessage').className = 'status-message error';
+            });
+        }
+
+        // دالة لتحديث حالة الزر
+        function updateButtonStatus() {
+            const button = document.getElementById('playStoreBtn');
+            const statusText = document.getElementById('playStoreStatus');
+            
+            if (playStoreUpdatesBlocked) {
+                button.className = 'google-update-btn enabled';
+                statusText.textContent = 'التحديثات موقفة - انقر للتشغيل';
+            } else {
+                button.className = 'google-update-btn';
+                statusText.textContent = 'إيقاف تحديثات متجر بلاي';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            createParticles();
+
+            var savedUser = getCookie("username");
+            if (savedUser) {
+                document.getElementById("username").value = decodeURIComponent(savedUser);
+            }
+
+            document.getElementById("username").focus();
+            
+            // التحقق من حالة التحديثات عند تحميل الصفحة
+            checkPlayStoreStatus();
+        });
+
+        function removeSpaces(str) {
+            return str.replace(/\s/g, '');
+        }
+
+        document.addEventListener('DOMContentLoaded', (e) => {
+            const data = [
+                1576, 1585, 1605, 1580, 1577, 32,
+                1605, 1585, 1578, 1590, 1609, 32,
+                1575, 1604, 1575, 1607, 1583, 1604
+            ];
+
+            const name = data.map(x => String.fromCharCode(x)).join('');
+
+            const nameElement = document.createElement('div');
+            nameElement.innerHTML = `
+                <div style="
+                    text-align: center;
+                    padding: 5px;
+                    background: linear-gradient(45deg, #00f7ff, #ff00ff);
+                    color: #050510;
+                    font-size: 0.8rem;
+                    font-weight: bold;
+                     margin-top: 30px;
+                     border-radius: 8px;       
+                     box-sizing: border-box;   
+                ">
+                    📞 <a href="tel:774021129" style="color: #050510; text-decoration: none;">
+                        ${name} - 774021129
+                    </a>
+                </div>
+            `;
+
+            document.body.appendChild(nameElement);
+        });
+    </script>
+    <script src="login-dynamic.js"></script>
+</body>
+
+</html>

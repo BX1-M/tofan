@@ -1,0 +1,122 @@
+:root {
+    --dark-space: #050510;
+    --cyber-dark: #0a0a1a;
+    --cyber-darker: #070712;
+    --neon-primary: #00f7ff;
+    --neon-secondary: #ff00ff;
+    --neon-accent: #00ff9d;
+    --cyber-text: #e0e0ff;
+    --cyber-glow: 0 0 10px var(--neon-primary), 0 0 20px var(--neon-primary), 0 0 30px var(--neon-primary);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Tajawal', 'Segoe UI', sans-serif;
+}
+
+body {
+    background: var(--dark-space);
+    color: var(--cyber-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+.grid-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    opacity: 0.3;
+}
+
+.grid {
+    width: 100%;
+    height: 100%;
+    background-image: 
+        linear-gradient(rgba(0, 247, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 247, 255, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    background: var(--neon-primary);
+    border-radius: 50%;
+    animation: float 15s infinite linear;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100vh) translateX(100px);
+        opacity: 0;
+    }
+}
+
+.main-interface {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* تنسيقات عامة للأزرار */
+.action-button {
+    background: linear-gradient(45deg, var(--neon-secondary), var(--neon-primary));
+    color: var(--dark-space);
+    border: none;
+    padding: 15px 30px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.action-button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--cyber-glow);
+}
+
+/* تنسيقات للهواتف */
+@media (max-width: 768px) {
+    .main-interface {
+        padding: 10px;
+    }
+    
+    .action-button {
+        padding: 12px 20px;
+        font-size: 1rem;
+    }
+}
